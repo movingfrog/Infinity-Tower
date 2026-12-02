@@ -1,4 +1,6 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -16,6 +18,8 @@ public class SceneChangeManager : MonoBehaviour
     [SerializeField]
     private float minLoadTime = 1f;
 
+    public List<Action> sceneChangeInvoke { get; private set; } = new();
+
     private void Awake()
     {
         if (Instance == null)
@@ -31,6 +35,10 @@ public class SceneChangeManager : MonoBehaviour
 
     public void SceneChange<T>(T sceneValue)
     {
+        foreach (var action in sceneChangeInvoke)
+        {
+            action.Invoke();
+        }
         StartCoroutine(SceneChangeCoroutine(sceneValue));
     }
 

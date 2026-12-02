@@ -12,18 +12,22 @@ public class StageMovePortal : Portal
     private int ClearAmount;
     private static int currentStageCount;
 
+    [Space(10f), SerializeField]
+    protected Texture Minimap;
+
     public static void resetStageCount() => currentStageCount = 0;
 
     protected override void TpPlayer(Collider2D player)
     {
         WorkerHub<SoundWorker>.Instance.PlaySFX(
-            GameManager.Instance.Source,
+            GameManager.Instance.SFXSource,
             GameManager.Instance.SFX.GetClip(SoundType.Portal)
         );
         currentStageCount++;
         if (currentStageCount >= ClearAmount)
         {
             SceneChangeManager.Instance.SceneChange(BossStage);
+            InventoryManager.Instance.MinimapChange(Minimap);
             currentStageCount = 0;
         }
         else

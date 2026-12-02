@@ -2,6 +2,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [System.Serializable]
 public class InvenItem
@@ -41,6 +42,12 @@ public class InventoryManager : InvenParent
     [Header("인벤 열고 닫는 기능")]
     public GameObject Inven;
 
+    [field: SerializeField]
+    public GameObject EnchantInvenObject;
+
+    [field: SerializeField]
+    public GameObject StatinfoObject { get; private set; }
+
     [Header("재화")]
     public SO_Goods[] Goods;
     public TextMeshProUGUI[] GoodsText;
@@ -51,6 +58,9 @@ public class InventoryManager : InvenParent
 
     [field: SerializeField]
     public EnchantInven EnchantInven { get; private set; }
+
+    [SerializeField]
+    private RawImage MinimapImage;
 
     public event Action<InvenItem> EquipEvent;
     public event Func<InvenItem, InvenItem, bool> UnEquipEvent;
@@ -117,6 +127,8 @@ public class InventoryManager : InvenParent
                 }
             }
             Inven.SetActive(true);
+            EnchantInvenObject.SetActive(false);
+            StatinfoObject.SetActive(false);
             PlayerStatManager.instance.ChangeState(PlayerState.InvenOpen);
         }
         else
@@ -269,16 +281,16 @@ public class InventoryManager : InvenParent
                 25f,
                 amount
             );
-        else
-            WorkerHub<ItemDropWorker>.Instance.DropItemWork(
-                DroppedLoot,
-                DropItem,
-                PlayerTransform.position,
-                DropType.Inventory,
-                1.5f,
-                .25f,
-                amount
-            );
+        //else
+        //WorkerHub<ItemDropWorker>.Instance.DropItemWork(
+        //    DroppedLoot,
+        //    DropItem,
+        //    PlayerTransform.position + Vector3.right * UnityEngine.Random.Range(1, -1),
+        //    DropType.Inventory,
+        //    1.5f,
+        //    .25f,
+        //    amount
+        //);
     }
 
     public void DroppingItem(Item DropItem, int amount, System.Guid guid)
@@ -395,6 +407,8 @@ public class InventoryManager : InvenParent
             allSlot[i].refrashUI(allItem[i]);
         }
     }
+
+    public void MinimapChange(Texture Minimap) => MinimapImage.texture = Minimap;
 
     public void GameOver()
     {

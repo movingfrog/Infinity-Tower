@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEngine.Rendering.DebugUI;
 
 public enum WeaponType
 {
@@ -34,8 +35,16 @@ public class PlayerAttackSystem : MonoBehaviour
 
     private void OnEnable()
     {
-        InputManager.Instance.inputActions.Player.Attack.started += StartAttack;
-        InputManager.Instance.inputActions.Player.Attack.canceled += EndAttack;
+        if (true)
+        {
+            InputManager.Instance.inputActions.Player.Attack.started += StartAttack;
+            InputManager.Instance.inputActions.Player.Attack.canceled += EndAttack;
+        }
+        else
+        {
+            InputManager.Instance.inputActions.Player.Aim.performed += OnAim;
+            InputManager.Instance.inputActions.Player.Aim.canceled += EndAttack;
+        }
         if (InventoryManager.Instance != null)
         {
             InventoryManager.Instance.EquipEvent += AddEquipWeapon;
@@ -46,8 +55,16 @@ public class PlayerAttackSystem : MonoBehaviour
 
     private void OnDisable()
     {
-        InputManager.Instance.inputActions.Player.Attack.started -= StartAttack;
-        InputManager.Instance.inputActions.Player.Attack.canceled -= EndAttack;
+        if (true)
+        {
+            InputManager.Instance.inputActions.Player.Attack.started -= StartAttack;
+            InputManager.Instance.inputActions.Player.Attack.canceled -= EndAttack;
+        }
+        else
+        {
+            InputManager.Instance.inputActions.Player.Aim.started -= OnAim;
+            InputManager.Instance.inputActions.Player.Aim.canceled -= EndAttack;
+        }
         if (InventoryManager.Instance != null)
         {
             InventoryManager.Instance.EquipEvent -= AddEquipWeapon;
@@ -93,6 +110,15 @@ public class PlayerAttackSystem : MonoBehaviour
         weapon.EndAttack();
     }
 
+    public void OnAim(InputAction.CallbackContext ctx)
+    {
+        if (weapon != null)
+        {
+            weapon.isPushing = true;
+            LookPointer(ctx.ReadValue<Vector2>());
+        }
+    }
+
     IEnumerator LookPointer()
     {
         while (weapon.isPushing)
@@ -101,6 +127,12 @@ public class PlayerAttackSystem : MonoBehaviour
             weapon.Attack();
             yield return null;
         }
+    }
+
+    void LookPointer(Vector3 inputValue)
+    {
+        weapon.MoveWeapon(inputValue);
+        weapon.Attack();
     }
 
     private void GetWeaponType()
@@ -122,31 +154,55 @@ public class PlayerAttackSystem : MonoBehaviour
 
         if (GameManager.Instance.allWeaponGuid.Contains(item.weaponGuid))
         {
-            Debug.Log("이미 guid가 생성된 무기입니다.");
-            Weapon[] weapons = WeaponDirection.GetComponentsInChildren<Weapon>(true);
-            foreach (Weapon w in weapons)
+            Weapon existingWeapon = null;
+
+            foreach (Weapon w in WeaponDirection.GetComponentsInChildren<Weapon>(true))
             {
-                if (w.Data.guid == item.weaponGuid)
+                if (w.Data.guid != item.weaponGuid)
+                    continue;
+
+                // 같은 레벨의 무기가 이미 있으면 그대로 사용합니다.
+                if (w.Level == item.item.level)
                     return;
+
+                existingWeapon = w;
+                break;
             }
-            foreach (var w in PrefabData)
+
+            foreach (var prefabData in PrefabData)
             {
-                if (w.Type == item.item.Equips.Type)
+                if (prefabData.Type != item.item.Equips.Type)
+                    continue;
+
+                GameObject weaponObject = Instantiate(
+                    prefabData.GetPrefabByLevel(item.item.level),
+                    WeaponDirection.transform
+                );
+
+                Weapon newWeapon = weaponObject.GetComponent<Weapon>();
+                newWeapon.InitializeWeapon(GameManager.Instance.allWeaponData[item.weaponGuid]);
+
+                bool shouldActivate =
+                    weapon == null || (existingWeapon != null && existingWeapon == weapon);
+
+                if (existingWeapon != null)
                 {
-                    GameObject weaponObject = Instantiate(
-                        w.GetPrefabByLevel(item.item.level),
-                        WeaponDirection.transform
-                    );
-                    weaponObject
-                        .GetComponent<Weapon>()
-                        .InitializeWeapon(GameManager.Instance.allWeaponData[item.weaponGuid]);
-                    if (weapon == null)
-                    {
-                        weaponObject.SetActive(true);
-                        GetWeaponType();
-                    }
+                    existingWeapon.isPushing = false;
+                    existingWeapon.gameObject.SetActive(false);
+                    Destroy(existingWeapon.gameObject);
                 }
+
+                if (shouldActivate)
+                {
+                    weapon = newWeapon;
+                    weaponObject.SetActive(true);
+                }
+
+                return;
             }
+
+            Debug.LogError($"무기 프리팹을 찾을 수 없습니다: {item.item.Equips.Type}");
+            return;
         }
 
         foreach (var w in PrefabData)
