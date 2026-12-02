@@ -154,41 +154,54 @@ public class PlayerAttackSystem : MonoBehaviour
 
         if (GameManager.Instance.allWeaponGuid.Contains(item.weaponGuid))
         {
-            Debug.Log("이미 guid가 생성된 무기입니다.");
-            Weapon[] weapons = WeaponDirection.GetComponentsInChildren<Weapon>(true);
-            foreach (Weapon w in weapons)
+            Weapon existingWeapon = null;
+
+            foreach (Weapon w in WeaponDirection.GetComponentsInChildren<Weapon>(true))
             {
-                if (w.Data.guid == item.weaponGuid)
-                {
-                    if (w.Level != item.item.level)
-                    {
-                        Destroy(w.gameObject);
-                        break;
-                    }
-                    else
-                        return;
-                }
-            }
-            foreach (var w in PrefabData)
-            {
-                if (w.Type == item.item.Equips.Type)
-                {
-                    GameObject weaponObject = Instantiate(
-                        w.GetPrefabByLevel(item.item.level),
-                        WeaponDirection.transform
-                    );
-                    weaponObject
-                        .GetComponent<Weapon>()
-                        .InitializeWeapon(GameManager.Instance.allWeaponData[item.weaponGuid]);
-                    if (weapon == null)
-                    {
-                        Debug.Log("success");
-                        weaponObject.SetActive(true);
-                        GetWeaponType();
-                    }
-                }
+                if (w.Data.guid != item.weaponGuid)
+                    continue;
+
+                // 같은 레벨의 무기가 이미 있으면 그대로 사용합니다.
+                if (w.Level == item.item.level)
+                    return;
+
+                existingWeapon = w;
+                break;
             }
 
+            foreach (var prefabData in PrefabData)
+            {
+                if (prefabData.Type != item.item.Equips.Type)
+                    continue;
+
+                GameObject weaponObject = Instantiate(
+                    prefabData.GetPrefabByLevel(item.item.level),
+                    WeaponDirection.transform
+                );
+
+                Weapon newWeapon = weaponObject.GetComponent<Weapon>();
+                newWeapon.InitializeWeapon(GameManager.Instance.allWeaponData[item.weaponGuid]);
+
+                bool shouldActivate =
+                    weapon == null || (existingWeapon != null && existingWeapon == weapon);
+
+                if (existingWeapon != null)
+                {
+                    existingWeapon.isPushing = false;
+                    existingWeapon.gameObject.SetActive(false);
+                    Destroy(existingWeapon.gameObject);
+                }
+
+                if (shouldActivate)
+                {
+                    weapon = newWeapon;
+                    weaponObject.SetActive(true);
+                }
+
+                return;
+            }
+
+            Debug.LogError($"무기 프리팹을 찾을 수 없습니다: {item.item.Equips.Type}");
             return;
         }
 

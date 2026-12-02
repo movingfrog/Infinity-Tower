@@ -35,6 +35,10 @@ public class SceneChangeManager : MonoBehaviour
 
     public void SceneChange<T>(T sceneValue)
     {
+        foreach (var action in sceneChangeInvoke)
+        {
+            action.Invoke();
+        }
         StartCoroutine(SceneChangeCoroutine(sceneValue));
     }
 

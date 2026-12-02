@@ -1,19 +1,26 @@
-﻿using UnityEngine;
+﻿using TMPro;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Pause : MonoBehaviour
 {
+    static bool isOn = true;
+
     [SerializeField]
     private GameObject PauseUI;
 
     [SerializeField]
     private GameObject[] StartOffUI;
 
+    [SerializeField, Space(10f)]
+    private TextMeshProUGUI VibeSetText;
+
     bool isPaused = false;
 
     private void Awake()
     {
         InputManager.Instance.inputActions.Player.Pause.started += PauseGame;
+        VibeSetText.text = isOn ? "<ON>" : "<OFF>";
     }
 
     private void OnDestroy()
@@ -38,5 +45,13 @@ public class Pause : MonoBehaviour
     {
         PauseGame(new InputAction.CallbackContext());
         FindAnyObjectByType<PlayerHealth>().Die();
+    }
+
+    public void VibeToggle()
+    {
+        isOn = !isOn;
+        VibeSetText.text = isOn ? "<ON>" : "<OFF>";
+        if (isOn)
+            Handheld.Vibrate();
     }
 }

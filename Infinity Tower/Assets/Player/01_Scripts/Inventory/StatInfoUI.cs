@@ -83,7 +83,7 @@ public class StatInfoUI : MonoBehaviour
                 return $"{(int)value}(<color=yellow>{(int)dValue}</color>+<color=green>{(int)pValue}</color>)";
             case StatInfoType.Float:
                 Debug.Log($"value: {value}, dValue: {dValue}, pValue: {pValue}");
-                return $"{(int)(value * 100)}%(<color=yellow>{(int)(dValue * 100)}%</color>+<color=green>{(int)(pValue * 100)}%</color>)";
+                return $"{Mathf.RoundToInt(value * 100)}%(<color=yellow>{Mathf.RoundToInt(dValue * 100)}%</color>+<color=green>{Mathf.RoundToInt(pValue * 100)}%</color>)";
             case StatInfoType.Percent:
                 return (value).ToString("0") + "%";
             default:

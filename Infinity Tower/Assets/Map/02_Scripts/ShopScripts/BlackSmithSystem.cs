@@ -125,7 +125,6 @@ public class BlackSmithSystem : InvenParent
         for (int i = 0; i < AnvilSlotStart; i++)
         {
             InventoryManager.Instance.allItem[i] = allItem[i];
-            InventoryManager.Instance.swapItem(i, i);
         }
 
         InventoryManager.Instance.RefreshAllSlot();

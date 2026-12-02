@@ -103,6 +103,8 @@ public class TimeBody : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (TimeManager.Instance != null)
+            TimeManager.Instance.timeBodies.Remove(this);
         if (stateData.IsCreated)
             stateData.Dispose();
     }

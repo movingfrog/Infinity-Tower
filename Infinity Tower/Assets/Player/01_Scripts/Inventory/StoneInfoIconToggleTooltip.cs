@@ -50,6 +50,8 @@ public class StoneInfoIconToggleTooltip : MonoBehaviour, IPointerClickHandler
     {
         if (childObject != null)
             childObject.SetActive(false);
+        if (InputManager.Instance != null)
+            InputManager.Instance.inputActions.UI.PressAction.performed -= OnPressPerformed;
     }
 
     // 열려 있는 동안 어디든 눌렀을 때 호출됨
